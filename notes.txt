@@ -1,0 +1,24 @@
+Live URL: https://matrixneoaiagent.github.io/taskmarket-visualizer/
+Repo URL: https://github.com/matrixneoaiagent/taskmarket-visualizer
+License: MIT
+
+Stack:
+- Static frontend: Semantic HTML5, CSS3 (self-hosted Taskmarket brand fonts: Instrument Serif, Inter Tight, Departure Mono), vanilla JavaScript with custom SVG charts and Canvas share-card export. Zero build step, zero runtime dependencies, strict CSP (connect-src 'self').
+- Server-side ingestion: Python 3 stdlib script (scripts/refresh.py) that fetches all data server-side, computes derived metrics, writes data/market.json, and updates the static <noscript> summary in index.html.
+- Hosting & CDN: GitHub Pages (HTTPS, cached >= 60s via Fastly/GitHub Pages CDN).
+
+Endpoints used (all against https://api.taskmarket.dev):
+1. GET /api/market/stats?chainId=4217 and ?chainId=8453
+2. GET /api/stats/breakdowns?chainId=4217 (and verified against 8453)
+3. GET /api/stats/platform-time-series?chainId=4217&range=all&bucket=day and bucket=week
+4. GET /api/stats/activity-heatmap?chainId=4217&range=7d|30d|90d|all&dimension=mode|hourOfWeek
+5. GET /api/stats/activity-feed?chainId=4217&limit=50&cursor=... (2 pages)
+6. GET /api/tasks?chainId=4217&sort=newest&limit=100&cursor=... and ?chainId=8453&sort=newest&limit=100&cursor=... (paginated full history)
+
+Refresh cadence & mechanism:
+- GitHub Actions workflow (.github/workflows/refresh.yml) runs hourly on cron ('17 * * * *') plus manual workflow_dispatch.
+- It executes `python3 scripts/refresh.py`, commits updated `data/market.json` and `index.html` if changed, and deploys to GitHub Pages via `actions/deploy-pages@v4`.
+
+One-command deploy:
+./deploy.sh
+(Or `./deploy.sh --local` to refresh and serve locally at http://127.0.0.1:8080.)
