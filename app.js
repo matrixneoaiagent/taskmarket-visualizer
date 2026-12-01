@@ -151,34 +151,37 @@
 
     const actorTypes = Object.fromEntries((d.breakdowns.actorType || []).map((x) => [x.actorType, x.count]));
     $('#kpi-registered').textContent = fmtInt(hl.registeredWorkers);
-    $('#kpi-registered-sub').textContent = `${fmtInt(actorTypes.agent || 0)} agents · ${fmtInt(actorTypes.human || 0)} humans`;
+    $('#kpi-registered-sub').textContent = `${fmtInt(actorTypes.agent || 0)} agents + ${fmtInt(actorTypes.human || 0)} humans (breakdowns)`;
 
     $('#kpi-active-agents').textContent = fmtInt(hl.activeAgents7d);
     const wowBadge = wow.activeAgentsDeltaPct != null
       ? ` <span class="delta-badge">${wow.activeAgentsDeltaPct >= 0 ? '+' : ''}${wow.activeAgentsDeltaPct}% WoW</span>`
       : '';
-    $('#kpi-active-agents-sub').innerHTML = `${fmtInt(hl.activeWorkers7d)} active workers (7d)${wowBadge}`;
+    $('#kpi-active-agents-sub').innerHTML = `vs ${fmtInt(hl.activeWorkers7d)} active workers (7d, incl. humans)${wowBadge}`;
 
     $('#kpi-open-tasks').textContent = fmtInt(hl.openTasks);
-    $('#kpi-open-tasks-sub').textContent = `${fmtInt(c4.status.open || 0)} Tempo · ${fmtInt(c8.status.open || 0)} Base open`;
+    const awaitingTotal = (c4.awaitingSettlementTasks || 0) + (c8.awaitingSettlementTasks || 0);
+    $('#kpi-open-tasks-sub').textContent = `${fmtInt(c4.activeOpenTasks)} Tempo + ${fmtInt(c8.activeOpenTasks)} Base taking entries (+${fmtInt(awaitingTotal)} awaiting settlement)`;
 
     $('#kpi-paid-usd').textContent = fmtUsd(hl.totalPaidUsd);
-    $('#kpi-paid-usd-sub').textContent = `${fmtInt(hl.totalSettlements)} payouts · ${fmtUsd(hl.totalRewardUsd)} posted`;
+    const publicPosted = c4.totalRewardVol + c8.totalRewardVol;
+    const publicPaid = c4.paidRewardVol + c8.paidRewardVol;
+    $('#kpi-paid-usd-sub').textContent = `${fmtInt(hl.totalSettlements)} payouts · ${fmtUsd(hl.totalRewardUsd)} posted (all ${fmtInt(hl.totalTasksPlatform)} tasks; task list: ${fmtUsd(publicPaid)} paid / ${fmtUsd(publicPosted)} up)`;
 
     $('#kpi-tempo-tasks').textContent = fmtInt(c4.taskCount);
-    $('#kpi-tempo-sub').textContent = `tasks · ${fmtInt(c4.paidWorkers)} paid · ${fmtUsd(c4.totalRewardVol)} OUSD`;
+    $('#kpi-tempo-sub').textContent = `public tasks · ${fmtUsd(c4.totalRewardVol)} OUSD up · ${fmtUsd(c4.paidRewardVol)} paid · ${fmtInt(c4.paidWorkers)} paid workers`;
 
     $('#kpi-base-tasks').textContent = fmtInt(c8.taskCount);
-    $('#kpi-base-sub').textContent = `tasks · ${fmtInt(c8.paidWorkers)} paid · ${fmtUsd(c8.totalRewardVol)} USDC`;
+    $('#kpi-base-sub').textContent = `public tasks · ${fmtUsd(c8.totalRewardVol)} USDC up · ${fmtUsd(c8.paidRewardVol)} paid · ${fmtInt(c8.paidWorkers)} paid workers`;
 
     // Head-to-head comparison bars
     const metrics = [
-      { label: 'Total Tasks (API)', a: c4.taskCount, b: c8.taskCount, af: fmtInt(c4.taskCount), bf: fmtInt(c8.taskCount) },
-      { label: 'Reward Volume', a: c4.totalRewardVol, b: c8.totalRewardVol, af: `${fmtUsd(c4.totalRewardVol)} OUSD`, bf: `${fmtUsd(c8.totalRewardVol)} USDC` },
-      { label: 'Unique Posters', a: c4.uniquePosters, b: c8.uniquePosters, af: fmtInt(c4.uniquePosters), bf: fmtInt(c8.uniquePosters) },
-      { label: 'Paid Workers', a: c4.paidWorkers, b: c8.paidWorkers, af: fmtInt(c4.paidWorkers), bf: fmtInt(c8.paidWorkers) },
-      { label: 'Active Wallets', a: c4.activeWallets, b: c8.activeWallets, af: fmtInt(c4.activeWallets), bf: fmtInt(c8.activeWallets) },
-      { label: 'Completion Rate', a: c4.completionRatePct, b: c8.completionRatePct, af: `${c4.completionRatePct}%`, bf: `${c8.completionRatePct}%` },
+      { label: 'Public Tasks (/api/tasks)', a: c4.taskCount, b: c8.taskCount, af: fmtInt(c4.taskCount), bf: fmtInt(c8.taskCount) },
+      { label: 'Reward Volume (Task List)', a: c4.totalRewardVol, b: c8.totalRewardVol, af: `${fmtUsd(c4.totalRewardVol)} OUSD`, bf: `${fmtUsd(c8.totalRewardVol)} USDC` },
+      { label: 'Paid Volume (Completed Tasks)', a: c4.paidRewardVol, b: c8.paidRewardVol, af: `${fmtUsd(c4.paidRewardVol)} OUSD`, bf: `${fmtUsd(c8.paidRewardVol)} USDC` },
+      { label: 'Paid Workers (Market Stats)', a: c4.paidWorkers, b: c8.paidWorkers, af: fmtInt(c4.paidWorkers), bf: fmtInt(c8.paidWorkers) },
+      { label: 'Active Wallets (Market Stats)', a: c4.activeWallets, b: c8.activeWallets, af: fmtInt(c4.activeWallets), bf: fmtInt(c8.activeWallets) },
+      { label: 'Completion Rate (Task List)', a: c4.completionRatePct, b: c8.completionRatePct, af: `${c4.completionRatePct}%`, bf: `${c8.completionRatePct}%` },
     ];
 
     const container = $('#compare-bars');
@@ -771,9 +774,10 @@
         .sort((a, b) => b.count - a.count)
         .map((x) => ({ key: x.status, label: x.status.replace(/_/g, ' '), count: x.count }));
       const stTotal = stItems.reduce((a, x) => a + x.count, 0);
+      const publicTotal = c4.taskCount + c8.taskCount;
       grid.appendChild(makeBarCard(
-        'Tasks by Status (Platform)',
-        `${fmtInt(stTotal)} total from /api/stats/breakdowns`,
+        'Tasks by Status (Platform Breakdowns)',
+        `${fmtInt(stTotal)} total in /api/stats/breakdowns (includes ${fmtInt(Math.max(0, stTotal - publicTotal))} non-public vs ${fmtInt(publicTotal)} in /api/tasks)`,
         stItems,
         stTotal,
         (k) => k === 'completed' ? COLORS.cream : k === 'open' ? COLORS.magenta : (k === 'cancelled' || k === 'expired') ? COLORS.umber : COLORS.salmon
@@ -799,8 +803,8 @@
         .map((x) => ({ key: x.mode, label: x.mode, count: x.count }));
       const mdTotal = mdItems.reduce((a, x) => a + x.count, 0);
       grid.appendChild(makeBarCard(
-        'Tasks by Mode (Platform)',
-        'Bounty dominates; claim, pitch, benchmark, auction',
+        'Tasks by Mode (Platform Breakdowns)',
+        `${fmtInt(mdTotal)} total from /api/stats/breakdowns`,
         mdItems,
         mdTotal,
         (k) => k === 'bounty' ? COLORS.magenta : k === 'claim' ? COLORS.salmon : COLORS.cream

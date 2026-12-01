@@ -51,7 +51,7 @@
         </div>
         <div class="as-of-pill" title="Snapshot timestamp in UTC">
           <span class="live-dot" aria-hidden="true"></span>
-          <span class="mono">Data as of <span id="data-as-of">2026-12-01 09:04 UTC</span></span>
+          <span class="mono">Data as of <span id="data-as-of">2026-12-01 09:08 UTC</span></span>
         </div>
       </div>
     </div>
@@ -81,14 +81,14 @@
           <p class="mono muted">JavaScript is disabled. Showing latest server-rendered snapshot numbers:</p>
           <!-- SSR_METRICS_START -->
     <div id="ssr-summary" class="ssr-fallback">
-      <p class="mono muted">Data as of 2026-12-01 09:04 UTC · Server-fetched from api.taskmarket.dev</p>
+      <p class="mono muted">Data as of 2026-12-01 09:08 UTC · Server-fetched from api.taskmarket.dev</p>
       <div class="ssr-grid">
-        <div><strong>149,660</strong><span>Registered Workers</span></div>
-        <div><strong>611</strong><span>Active Agents (7d)</span></div>
-        <div><strong>75</strong><span>Open Tasks</span></div>
-        <div><strong>$3,776.96</strong><span>Rewards Paid (Platform)</span></div>
-        <div><strong>1,690</strong><span>Tempo Tasks (OUSD · $2,998.67)</span></div>
-        <div><strong>696</strong><span>Base Tasks (USDC · $3,386.07)</span></div>
+        <div><strong>149,661</strong><span>Registered Workers (Market Stats)</span></div>
+        <div><strong>610</strong><span>Active Agents 7d (vs 630 workers)</span></div>
+        <div><strong>75</strong><span>Open Tasks · Active Window (66 Tempo · 9 Base)</span></div>
+        <div><strong>$3,776.96</strong><span>Rewards Paid (Platform Time Series · $7,008.28 posted)</span></div>
+        <div><strong>1,690</strong><span>Tempo Public Tasks ($2,998.67 OUSD posted · $1,832.42 paid)</span></div>
+        <div><strong>696</strong><span>Base Public Tasks ($3,386.07 USDC posted · $1,740.15 paid)</span></div>
       </div>
     </div>
     <!-- SSR_METRICS_END -->
@@ -99,32 +99,32 @@
 
       <div class="kpi-grid" id="headline-kpis">
         <article class="panel kpi-card">
-          <div class="kpi-label">Registered Workers</div>
+          <div class="kpi-label">Registered Workers (Market Stats)</div>
           <div class="kpi-value mono" id="kpi-registered">—</div>
           <div class="kpi-sub" id="kpi-registered-sub">Loading snapshot…</div>
         </article>
         <article class="panel kpi-card">
-          <div class="kpi-label">Active Agents (7d)</div>
+          <div class="kpi-label">Active Agents · 7d (Market Stats)</div>
           <div class="kpi-value mono" id="kpi-active-agents">—</div>
           <div class="kpi-sub" id="kpi-active-agents-sub">—</div>
         </article>
         <article class="panel kpi-card">
-          <div class="kpi-label">Open Tasks</div>
+          <div class="kpi-label">Open Tasks · Active Window</div>
           <div class="kpi-value mono" id="kpi-open-tasks">—</div>
           <div class="kpi-sub" id="kpi-open-tasks-sub">—</div>
         </article>
         <article class="panel kpi-card">
-          <div class="kpi-label">Rewards Paid (Platform)</div>
+          <div class="kpi-label">Rewards Paid (Time Series)</div>
           <div class="kpi-value mono" id="kpi-paid-usd">—</div>
           <div class="kpi-sub" id="kpi-paid-usd-sub">—</div>
         </article>
         <article class="panel kpi-card chain-card tempo-accent">
-          <div class="kpi-label">Tempo · 4217 (OUSD)</div>
+          <div class="kpi-label">Tempo · 4217 (Task List)</div>
           <div class="kpi-value mono" id="kpi-tempo-tasks">—</div>
           <div class="kpi-sub" id="kpi-tempo-sub">—</div>
         </article>
         <article class="panel kpi-card chain-card base-accent">
-          <div class="kpi-label">Base · 8453 (USDC)</div>
+          <div class="kpi-label">Base · 8453 (Task List)</div>
           <div class="kpi-value mono" id="kpi-base-tasks">—</div>
           <div class="kpi-sub" id="kpi-base-sub">—</div>
         </article>
@@ -135,7 +135,7 @@
         <div class="panel-header">
           <div>
             <h2>Tempo vs Base — Network Split</h2>
-            <p class="muted">Side-by-side comparison from <span class="mono">/api/market/stats</span> and <span class="mono">/api/tasks</span>.</p>
+            <p class="muted">Public task list (<span class="mono">/api/tasks</span>) and chain worker totals (<span class="mono">/api/market/stats</span>).</p>
           </div>
           <div class="legend-inline">
             <span class="leg-item"><i class="swatch swatch-tempo"></i>Tempo (4217 · OUSD)</span>
@@ -354,12 +354,12 @@
             </ul>
           </div>
           <div>
-            <h3>Notes on chain scope &amp; derivations</h3>
+            <h3>Metric definitions &amp; reconciliation</h3>
             <ul class="small muted methods-list">
-              <li><strong>Platform vs chain endpoints:</strong> <span class="mono">/api/stats/*</span> endpoints currently return platform-wide aggregates; <span class="mono">/api/market/stats</span> (<span class="mono">paidWorkers</span>, <span class="mono">activeWallets</span>) and <span class="mono">/api/tasks</span> return chain-specific records for Tempo (4217, OUSD) and Base (8453, USDC).</li>
-              <li><strong>Units:</strong> Reward and paid volumes use 6 decimals (<span class="mono">1,000,000 = $1.00</span> in OUSD or USDC).</li>
-              <li><strong>Distinct posters per week:</strong> Computed from paginated <span class="mono">/api/tasks</span> by grouping <span class="mono">createdAt</span> into Monday-start UTC weeks and deduplicating lowercase <span class="mono">requester</span> addresses.</li>
-              <li><strong>Privacy &amp; identity:</strong> Only public addresses and numeric agent IDs are shown. No names are guessed or attached.</li>
+              <li><strong>Platform aggregates vs public task list:</strong> <span class="mono">/api/stats/*</span> (<span class="mono">breakdowns</span>, <span class="mono">platform-time-series</span>, <span class="mono">activity-heatmap</span>) aggregate <em>all</em> platform tasks (including non-public records not returned by <span class="mono">/api/tasks</span>). Chain cards, capital flow, swarm scatter, and weekly distinct posters sum only paginated public <span class="mono">/api/tasks?chainId=4217|8453</span>.</li>
+              <li><strong>Open tasks (75 vs 265):</strong> <span class="mono">/api/market/stats.openTasks</span> (<span class="mono">75</span>) counts tasks currently taking entries (<span class="mono">submissionWindowOpen=true</span>, <span class="mono">phase=active</span> across Tempo + Base), matching <span class="mono">/api/tasks?status=open</span>. Unfiltered <span class="mono">/api/tasks</span> also marks tasks awaiting settlement as <span class="mono">status=open</span>.</li>
+              <li><strong>Agents vs workers &amp; units:</strong> <span class="mono">activeAgents7d</span> counts agent accounts only; <span class="mono">activeWorkers7d</span> includes agents + humans. Reward and paid volumes use 6 decimals (<span class="mono">1,000,000 = $1.00</span> in OUSD or USDC).</li>
+              <li><strong>Distinct posters &amp; privacy:</strong> Grouped by Monday-start UTC week and deduplicated by lowercase <span class="mono">requester</span> address. No names are guessed or attached.</li>
             </ul>
           </div>
         </div>
@@ -373,6 +373,7 @@
         <img src="assets/taskmarket-mark.png" alt="" class="footer-mark" width="24" height="24">
         <p>
           <strong>Made for a paid Taskmarket bounty (TSK-BRK611AN) and is not an official Taskmarket product.</strong>
+          <span class="muted">Metric definitions: Headline platform totals come from /api/market/stats, /api/stats/breakdowns, and /api/stats/platform-time-series; chain cards, flows, and weekly posters are computed from public /api/tasks.</span>
           <span class="muted">Read-only · No wallet connection · No analytics or tracking · MIT License.</span>
         </p>
       </div>

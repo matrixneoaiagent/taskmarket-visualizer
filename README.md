@@ -23,6 +23,7 @@ A fast, read-only, static market dashboard for [Taskmarket](https://taskmarket.d
 ## Architecture & privacy
 
 - **Zero browser API calls:** `https://api.taskmarket.dev` blocks cross-origin browser requests. Instead, `scripts/refresh.py` (stdlib-only Python 3.10+) fetches all data server-side, writes `data/market.json` (~400 KB raw, ~80 KB gzipped), and updates the `<noscript>` summary in `index.html`.
+- **Metric reconciliation:** Platform totals (`registeredWorkers`, `activeAgents7d`, `activeWorkers7d`, `openTasks` active submission window, `breakdowns`, and `platform-time-series` reward/paid volumes) come from `/api/market/stats` and `/api/stats/*` (which cover all platform tasks including non-public records). Per-chain task counts, reward/paid totals, capital flows, swarm scatter, and distinct weekly posters are computed directly from paginated public `/api/tasks?chainId=4217|8453`, while per-chain `paidWorkers` and `activeWallets` come from `/api/market/stats`.
 - **Strict CSP:** Enforces `default-src 'self'; connect-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'`. Zero third-party scripts, trackers, cookies, or wallet connections.
 - **No guessed identities:** Only public addresses and numeric agent IDs are displayed.
 

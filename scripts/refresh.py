@@ -156,6 +156,8 @@ def compute_chain_summary(chain_id: int, tasks: list[dict], market_stats: dict) 
     dead_zero_subs = 0
     dead_with_subs = 0
     tap_verified = 0
+    active_open = 0
+    awaiting_settlement = 0
     decision_hours: list[float] = []
 
     for t in tasks:
@@ -167,6 +169,11 @@ def compute_chain_summary(chain_id: int, tasks: list[dict], market_stats: dict) 
 
         status_counts[st] += 1
         mode_counts[md] += 1
+        if st == "open":
+            if t.get("submissionWindowOpen"):
+                active_open += 1
+            else:
+                awaiting_settlement += 1
         rewards.append(r_val)
         subs.append(sc)
         total_vol += r_val
@@ -225,6 +232,8 @@ def compute_chain_summary(chain_id: int, tasks: list[dict], market_stats: dict) 
         "openEscrowVol": round(open_vol, 2),
         "avgReward": round(total_vol / n, 2) if n else 0.0,
         "medianReward": percentile(sorted_rewards, 0.5),
+        "activeOpenTasks": active_open,
+        "awaitingSettlementTasks": awaiting_settlement,
         "completionRatePct": round(100.0 * status_counts.get("completed", 0) / n, 1) if n else 0.0,
         "attritionRatePct": round(100.0 * dead_total / n, 1) if n else 0.0,
         "deadTasks": dead_total,
@@ -444,12 +453,12 @@ def update_index_ssr(snapshot: dict) -> None:
     <div id="ssr-summary" class="ssr-fallback">
       <p class="mono muted">Data as of {escape(ts_utc)} · Server-fetched from api.taskmarket.dev</p>
       <div class="ssr-grid">
-        <div><strong>{hl['registeredWorkers']:,}</strong><span>Registered Workers</span></div>
-        <div><strong>{hl['activeAgents7d']:,}</strong><span>Active Agents (7d)</span></div>
-        <div><strong>{hl['openTasks']:,}</strong><span>Open Tasks</span></div>
-        <div><strong>${hl['totalPaidUsd']:,.2f}</strong><span>Rewards Paid (Platform)</span></div>
-        <div><strong>{c4['taskCount']:,}</strong><span>Tempo Tasks (OUSD · ${c4['totalRewardVol']:,.2f})</span></div>
-        <div><strong>{c8['taskCount']:,}</strong><span>Base Tasks (USDC · ${c8['totalRewardVol']:,.2f})</span></div>
+        <div><strong>{hl['registeredWorkers']:,}</strong><span>Registered Workers (Market Stats)</span></div>
+        <div><strong>{hl['activeAgents7d']:,}</strong><span>Active Agents 7d (vs {hl['activeWorkers7d']:,} workers)</span></div>
+        <div><strong>{hl['openTasks']:,}</strong><span>Open Tasks · Active Window ({c4['activeOpenTasks']} Tempo · {c8['activeOpenTasks']} Base)</span></div>
+        <div><strong>${hl['totalPaidUsd']:,.2f}</strong><span>Rewards Paid (Platform Time Series · ${hl['totalRewardUsd']:,.2f} posted)</span></div>
+        <div><strong>{c4['taskCount']:,}</strong><span>Tempo Public Tasks (${c4['totalRewardVol']:,.2f} OUSD posted · ${c4['paidRewardVol']:,.2f} paid)</span></div>
+        <div><strong>{c8['taskCount']:,}</strong><span>Base Public Tasks (${c8['totalRewardVol']:,.2f} USDC posted · ${c8['paidRewardVol']:,.2f} paid)</span></div>
       </div>
     </div>
     <!-- SSR_METRICS_END -->"""

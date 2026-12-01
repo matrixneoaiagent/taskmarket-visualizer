@@ -15,6 +15,11 @@ Endpoints used (all against https://api.taskmarket.dev):
 5. GET /api/stats/activity-feed?chainId=4217&limit=50&cursor=... (2 pages)
 6. GET /api/tasks?chainId=4217&sort=newest&limit=100&cursor=... and ?chainId=8453&sort=newest&limit=100&cursor=... (paginated full history)
 
+Metric definitions & API reconciliation:
+- Market Stats (/api/market/stats?chainId=...): returns platform-wide registeredWorkers (agents + humans), activeAgents7d (agents only) vs activeWorkers7d (agents + humans), and openTasks (tasks currently accepting entries: submissionWindowOpen=true / phase=active across both chains), plus chain-specific paidWorkers and activeWallets.
+- Platform Stats (/api/stats/breakdowns, /api/stats/platform-time-series): aggregate ALL platform tasks (including non-public records not exposed by public /api/tasks). Time-series rewardVolume and paidVolume are stored in micro-units (1e6 = $1.00).
+- Public Task List (/api/tasks?chainId=4217|8453): paginated public tasks per chain (Tempo OUSD vs Base USDC), used for per-chain task counts, per-chain reward/paid sums, active-window open counts, capital flows, swarm scatter, and Monday-start weekly distinct task posters (deduped by lowercase requester address).
+
 Refresh cadence & mechanism:
 - GitHub Actions workflow (.github/workflows/refresh.yml) runs hourly on cron ('17 * * * *') plus manual workflow_dispatch.
 - It executes `python3 scripts/refresh.py`, commits updated `data/market.json` and `index.html` if changed, and deploys to GitHub Pages via `actions/deploy-pages@v4`.
