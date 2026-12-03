@@ -527,8 +527,8 @@ def main() -> int:
     chain_4217 = compute_chain_summary(4217, tasks_4217, stats_4217)
     chain_8453 = compute_chain_summary(8453, tasks_8453, stats_8453)
 
-    total_reward_platform = round(sum(x["rv"] for x in ts_day), 2)
-    total_paid_platform = round(sum(x["pv"] for x in ts_day), 2)
+    total_reward_platform = round(sum(int(r.get("rewardVolume") or 0) for r in ts_day_raw) / 1e6, 2)
+    total_paid_platform = round(sum(int(r.get("paidVolume") or 0) for r in ts_day_raw) / 1e6, 2)
     total_settlements_platform = sum(x["st"] for x in ts_day)
     total_tasks_platform = sum(b["count"] for b in breakdowns.get("status", []))
 
